@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { prisma } from "../../prisma.js";
 import { buildTestApp, extractSessionCookie, resetDatabase } from "../../test/helpers.js";
+import { createAuthService } from "./auth.service.js";
 import { SESSION_TTL_MS } from "./session.js";
 
 const CREDENTIALS = { email: "sam@example.com", password: "correct horse" };
@@ -70,5 +71,23 @@ describe("Session lifecycle (integration)", () => {
 
     const after = await prisma.session.findFirstOrThrow({ where: { userId } });
     expect(after.expiresAt.getTime()).toBe(before.expiresAt.getTime());
+  });
+
+  it("sweeps only expired sessions", async () => {
+    const { userId } = await signUp(); // one live session
+    await prisma.session.create({
+      data: {
+        userId,
+        tokenHash: "expired-hash",
+        expiresAt: new Date(Date.now() - 1000),
+      },
+    });
+
+    const removed = await createAuthService(prisma).deleteExpiredSessions();
+
+    expect(removed).toBe(1);
+    const remaining = await prisma.session.findMany({ where: { userId } });
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]?.tokenHash).not.toBe("expired-hash");
   });
 });

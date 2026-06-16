@@ -169,13 +169,13 @@ tests authored with implementation. Each story includes contract + integration t
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T046 [P] Benchmark argon2id params (target hash ~50–75ms) and `/auth/me` (p95 ≤ 50ms); record results under `specs/001-user-auth/` per the constitution's performance rule
-- [ ] T047 [P] Accessibility pass on login + signup forms (labels, keyboard nav, focus management, contrast) to meet WCAG 2.1 AA
+- [x] T046 [P] Benchmark argon2id params (target hash ~50–75ms) and `/auth/me` (p95 ≤ 50ms); record results under `specs/001-user-auth/` per the constitution's performance rule
+- [x] T047 [P] Accessibility pass on login + signup forms (labels, keyboard nav, focus management, contrast) to meet WCAG 2.1 AA
 - [ ] T048 Security review (httpOnly/Secure/SameSite cookie, no password/secret in logs, rate limits on login+signup, no account enumeration) — requires a second reviewer per the constitution
-- [ ] T049 [P] Implement expired-session cleanup (periodic deletion of rows where `expiresAt < now`) in `apps/api/src/modules/auth/session.ts`
-- [ ] T050 Verify auth module coverage ≥ 80% line / ≥ 70% branch (`pnpm --filter @lexibox/api test -- --coverage`); fill gaps
-- [ ] T051 Run `specs/001-user-auth/quickstart.md` end-to-end and confirm every check passes
-- [ ] T052 [P] Update `README.md` / `CLAUDE.md` notes for auth endpoints and required env (`AUTH_SECRET`)
+- [x] T049 [P] Implement expired-session cleanup (periodic deletion of rows where `expiresAt < now`) in `apps/api/src/modules/auth/session.ts`
+- [x] T050 Verify auth module coverage ≥ 80% line / ≥ 70% branch (`pnpm --filter @lexibox/api test -- --coverage`); fill gaps
+- [x] T051 Run `specs/001-user-auth/quickstart.md` end-to-end and confirm every check passes
+- [x] T052 [P] Update `README.md` / `CLAUDE.md` notes for auth endpoints and required env (`AUTH_SECRET`)
 
 ---
 

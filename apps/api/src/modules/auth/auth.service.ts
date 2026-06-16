@@ -23,6 +23,7 @@ export interface AuthService {
   revokeSession(token: string): Promise<void>;
   getUserBySessionToken(token: string): Promise<ResolvedSession | null>;
   touchSession(sessionId: string): Promise<Date>;
+  deleteExpiredSessions(): Promise<number>;
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -100,6 +101,13 @@ export function createAuthService(prisma: PrismaClient): AuthService {
         data: { lastUsedAt: now, expiresAt },
       });
       return expiresAt;
+    },
+
+    async deleteExpiredSessions() {
+      const { count } = await prisma.session.deleteMany({
+        where: { expiresAt: { lt: new Date() } },
+      });
+      return count;
     },
   };
 }

@@ -35,10 +35,12 @@ curl -s -X POST http://localhost:3000/auth/signup \
   -H 'Content-Type: application/json' \
   -d '{"email":"SAM@example.com","password":"correct horse"}'
 
-# 4. Wrong password -> 401 INVALID_CREDENTIALS (same as unknown email)
+# 4. Wrong password -> 401 INVALID_CREDENTIALS (same as unknown email).
+#    Use a valid-length (>=8) password so it reaches the credential check rather
+#    than tripping 400 validation first.
 curl -s -X POST http://localhost:3000/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"sam@example.com","password":"wrong"}'
+  -d '{"email":"sam@example.com","password":"wrong password"}'
 
 # 5. Logout -> 204, cookie cleared
 curl -i -b "$JAR" -c "$JAR" -X POST http://localhost:3000/auth/logout

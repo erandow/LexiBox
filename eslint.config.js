@@ -13,6 +13,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/*.generated.*",
       "apps/api/prisma/generated/**",
+      "apps/*/bench/**",
     ],
   },
   js.configs.recommended,

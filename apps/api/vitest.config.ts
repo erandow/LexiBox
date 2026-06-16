@@ -17,5 +17,15 @@ export default defineConfig({
     // Serialize DB access: one fork, no intra-file parallelism.
     pool: "forks",
     poolOptions: { forks: { singleFork: true } },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: [
+        "src/**/*.test.ts",
+        "src/test/**",
+        "src/server.ts", // process entrypoint, exercised via smoke/quickstart not unit tests
+      ],
+      thresholds: { lines: 80, branches: 70, functions: 80, statements: 80 },
+    },
   },
 });

@@ -42,6 +42,22 @@ pnpm dev                      # run api + web together
 | `pnpm db:up` / `pnpm db:down` | Start / stop Postgres      |
 | `pnpm db:migrate`             | Apply Prisma migrations    |
 
+## Authentication
+
+Email + password accounts (feature `001-user-auth`). Sessions are server-side opaque
+tokens (stored hashed) delivered as an httpOnly, SameSite=Lax cookie; passwords are hashed
+with argon2id. Set `AUTH_SECRET` in `.env` (already present for local dev).
+
+| Method & path       | Purpose                                                        |
+| ------------------- | -------------------------------------------------------------- |
+| `POST /auth/signup` | Create an account, start a session (201)                       |
+| `POST /auth/login`  | Sign in (200); generic 401 on bad credentials (no enumeration) |
+| `POST /auth/logout` | End the current device's session (204, idempotent)             |
+| `GET /auth/me`      | Return the signed-in account (200) or 401                      |
+
+Sessions slide forward on use (30-day lifetime) and expired rows are swept hourly.
+See `specs/001-user-auth/` for the spec, plan, contract, and benchmarks.
+
 ## Project conventions
 
 Development follows the LexiBox Constitution (`.specify/memory/constitution.md`):
