@@ -9,13 +9,12 @@ tests authored with implementation. Each story includes contract + integration t
 
 **Organization**: Grouped by user story (from spec.md), in priority order.
 
-> **MVP slice status (implemented 2026-06-16)**: Phases 1–3 (T001–T026) are complete and
-> verified — lint, format, typecheck, 26 tests (incl. real-Postgres integration), build all
-> green, plus an end-to-end signup/me/duplicate/validation smoke test.
-> Two intentional deviations: (1) `GET /auth/me` (US5) was pulled forward into this slice so
-> the MVP is demoable and testable end-to-end; (2) the web auth client/hooks (T017/T018)
-> currently implement only `signup` + `me` — `login`/`logout` fetchers and hooks are deferred
-> to their own slices (US2/US4) to avoid unused code. US2–US5 (T027–T052) remain.
+> **Status (2026-06-16): feature complete.** All user stories (US1–US5) and Phase 8 polish
+> are implemented and committed across 6 commits. Verified: format, lint, typecheck, 51 tests
+> (unit + contract + real-Postgres integration), enforced coverage (auth 87% line / 89%
+> branch), production build, an end-to-end quickstart curl run, and a recorded benchmark.
+> **One item remains: T048 (security review) needs a human second reviewer** per the
+> constitution before merging to `main` — see `review.md`.
 
 ## Format: `[ID] [P?] [Story] Description`
 
