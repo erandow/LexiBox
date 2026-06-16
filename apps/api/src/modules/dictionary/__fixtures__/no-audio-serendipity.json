@@ -1,0 +1,36 @@
+[
+  {
+    "meta": {
+      "id": "serendipity",
+      "uuid": "b1c1c0aa-0000-0000-0000-000000000020",
+      "src": "learners",
+      "section": "alpha",
+      "stems": ["serendipity"],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "ser*en*dip*i*ty",
+      "prs": [{ "mw": "ˌser-ən-ˈdɪ-pə-ti" }]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  ["text", "{bc}luck in finding pleasant or valuable things by chance"],
+                  ["vis", [{ "t": "They found each other by pure {it}serendipity{/it}." }]]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": ["luck in finding pleasant or valuable things by chance"]
+  }
+]

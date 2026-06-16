@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info:
+  title: LexiBox Dictionary API
+  version: 0.1.0
+  description: >
+    English word search backed by the Merriam-Webster Learner's Dictionary, proxied
+    server-side (provider key never reaches the client) and cached. Requires a valid
+    session cookie (feature 001-user-auth).
+
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: lexibox_session
+  schemas:
+    DictionarySense:
+      type: object
+      required: [definition, examples]
+      properties:
+        definition: { type: string }
+        examples:
+          type: array
+          items: { type: string }
+    DictionaryEntry:
+      type: object
+      required: [headword, inflections, senses, source]
+      properties:
+        headword: { type: string }
+        functionalLabel: { type: string, description: "Part of speech, e.g. noun" }
+        pronunciation: { type: string, description: "Written pronunciation" }
+        audioUrl:
+          type: string
+          format: uri
+          description: "Public, keyless MW audio URL (present only when audio exists)"
+        inflections:
+          type: array
+          items: { type: string }
+        senses:
+          type: array
+          items: { $ref: "#/components/schemas/DictionarySense" }
+        source: { type: string, enum: ["merriam-webster-learners"] }
+    SearchResponse:
+      type: object
+      required: [entries, suggestions]
+      properties:
+        entries:
+          type: array
+          description: One element per homograph / part of speech. Empty when not found.
+          items: { $ref: "#/components/schemas/DictionaryEntry" }
+        suggestions:
+          type: array
+          description: Close-spelling suggestions from the provider on a miss.
+          items: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+
+paths:
+  /dictionary/search:
+    get:
+      summary: Search an English word.
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 80 }
+          description: "The word to look up (normalized server-side: trimmed + lowercased)."
+      responses:
+        "200":
+          description: >
+            A result. `entries` populated when found (one per part of speech); when not
+            found, `entries` is empty and `suggestions` may list close spellings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResponse" }
+              examples:
+                found:
+                  value:
+                    entries:
+                      - headword: ephemeral
+                        functionalLabel: adjective
+                        pronunciation: ɪ-ˈfɛm-rəl
+                        audioUrl: https://media.merriam-webster.com/audio/prons/en/us/mp3/e/ephem01.mp3
+                        inflections: []
+                        senses:
+                          - definition: lasting a very short time
+                            examples: ["the ephemeral joys of childhood"]
+                        source: merriam-webster-learners
+                    suggestions: []
+                notFound:
+                  value: { entries: [], suggestions: ["receive", "relieve"] }
+        "400":
+          description: Missing or invalid `q`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: VALIDATION_ERROR, message: "Enter a word to search." } }
+        "401":
+          description: Not signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: UNAUTHORIZED, message: "You are not signed in." } }
+        "503":
+          description: Provider unavailable and no cached copy exists.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: DICTIONARY_UNAVAILABLE
+                  message: "The dictionary is temporarily unavailable. Please try again."

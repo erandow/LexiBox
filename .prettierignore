@@ -1,0 +1,13 @@
+**/dist/**
+**/build/**
+**/coverage/**
+**/node_modules/**
+pnpm-lock.yaml
+apps/api/prisma/generated/**
+apps/api/prisma/migrations/**
+apps/web/dev-dist/**
+
+# Speckit / Claude scaffolding — managed externally, do not reformat
+.specify/**
+.claude/**
+CLAUDE.md
