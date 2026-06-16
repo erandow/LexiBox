@@ -2,9 +2,11 @@ import { buildApp } from "../app.js";
 import { loadConfig } from "../config.js";
 import { prisma } from "../prisma.js";
 
-/** Truncate auth tables so each test starts from a clean slate. */
+/** Truncate all tables so each test starts from a clean slate. */
 export async function resetDatabase(): Promise<void> {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "Session", "User" RESTART IDENTITY CASCADE');
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "Session", "User", "WordEntry", "Card", "ReviewLog" RESTART IDENTITY CASCADE',
+  );
 }
 
 /** Build a test instance of the app (silent logger, test config). */

@@ -11,6 +11,7 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "bench": "dotenv -e ../../.env -- tsx bench/auth-bench.ts",
+    "bench:dict": "dotenv -e ../../.env -- tsx bench/dictionary-bench.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv -e ../../.env -- prisma migrate dev",
     "prisma:studio": "dotenv -e ../../.env -- prisma studio"

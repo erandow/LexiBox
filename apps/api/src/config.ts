@@ -28,6 +28,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (config.NODE_ENV === "production") {
     if (!env.AUTH_SECRET) throw new Error("AUTH_SECRET must be set in production");
     if (!env.DATABASE_URL) throw new Error("DATABASE_URL must be set in production");
+    if (!config.MERRIAM_WEBSTER_API_KEY) {
+      throw new Error("MERRIAM_WEBSTER_API_KEY must be set in production");
+    }
   }
 
   return config;

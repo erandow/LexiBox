@@ -43,8 +43,12 @@ export const dictionarySearchQuerySchema = z.object({
 export type DictionarySearchQuery = z.infer<typeof dictionarySearchQuerySchema>;
 
 export const dictionarySearchResponseSchema = z.object({
-  entry: dictionaryEntrySchema,
+  // One entry per homograph / part of speech; empty when the word was not found.
+  entries: z.array(dictionaryEntrySchema),
+  // Provider close-spelling suggestions, present on a miss.
+  suggestions: z.array(z.string()),
 });
+export type DictionarySearchResponse = z.infer<typeof dictionarySearchResponseSchema>;
 
 // --- Cards ---
 

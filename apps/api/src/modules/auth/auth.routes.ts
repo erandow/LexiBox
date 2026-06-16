@@ -19,6 +19,8 @@ export function registerAuthRoutes(app: FastifyInstance): void {
   const authService = createAuthService(app.prisma);
   const cookieSecurity = { secure: app.config.NODE_ENV === "production" };
   const authenticate = createAuthenticate(authService, cookieSecurity);
+  // Expose the guard so other feature modules can protect their routes.
+  app.decorate("authenticate", authenticate);
   const routes = app.withTypeProvider<ZodTypeProvider>();
 
   routes.post(

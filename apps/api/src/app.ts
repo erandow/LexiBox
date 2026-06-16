@@ -13,10 +13,14 @@ import { registerCookie } from "./plugins/cookie.js";
 import { registerRateLimit } from "./plugins/rate-limit.js";
 import { prisma } from "./prisma.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
+import { registerDictionaryRoutes } from "./modules/dictionary/dictionary.routes.js";
+import type { DictionaryService } from "./modules/dictionary/dictionary.service.js";
 import { registerHealthRoutes } from "./routes/health.js";
 
 export interface BuildAppOptions {
   config?: AppConfig;
+  /** Override the dictionary service (tests inject one with a mocked provider). */
+  dictionaryService?: DictionaryService;
 }
 
 /**
@@ -68,6 +72,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   registerHealthRoutes(app);
   registerAuthRoutes(app);
+  registerDictionaryRoutes(app, { service: options.dictionaryService });
 
   return app;
 }

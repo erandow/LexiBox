@@ -2,20 +2,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HomePage } from "./HomePage";
+import { AppShell } from "./AppShell";
 
-function renderHome() {
+function renderShell() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/"]}>
-        <HomePage />
+        <AppShell>
+          <p>child content</p>
+        </AppShell>
       </MemoryRouter>
     </QueryClientProvider>,
   );
 }
 
-describe("HomePage", () => {
+describe("AppShell", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
@@ -38,16 +40,16 @@ describe("HomePage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the signed-in identity and a logout control", async () => {
-    renderHome();
+  it("renders children, the signed-in identity, and a logout control", async () => {
+    renderShell();
+    expect(screen.getByText("child content")).toBeInTheDocument();
     expect(await screen.findByText("sam@example.com")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /log out/i })).toBeInTheDocument();
   });
 
   it("calls the logout endpoint when Log out is clicked", async () => {
-    renderHome();
+    renderShell();
     fireEvent.click(screen.getByRole("button", { name: /log out/i }));
-
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/auth/logout"),

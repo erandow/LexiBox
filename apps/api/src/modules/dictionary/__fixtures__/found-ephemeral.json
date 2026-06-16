@@ -1,0 +1,41 @@
+[
+  {
+    "meta": {
+      "id": "ephemeral",
+      "uuid": "b1c1c0aa-0000-0000-0000-000000000001",
+      "src": "learners",
+      "section": "alpha",
+      "stems": ["ephemeral", "ephemerally"],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "ephem*er*al",
+      "prs": [
+        {
+          "mw": "ɪ-ˈfɛm-rəl",
+          "sound": { "audio": "ephem01", "ref": "c", "stat": "1" }
+        }
+      ]
+    },
+    "fl": "adjective",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  ["text", "{bc}lasting a very short time"],
+                  ["vis", [{ "t": "the {it}ephemeral{/it} joys of childhood" }]]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": ["lasting a very short time"]
+  }
+]

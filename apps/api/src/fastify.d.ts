@@ -5,6 +5,8 @@ declare module "fastify" {
   interface FastifyInstance {
     config: AppConfig;
     prisma: PrismaClient;
+    /** Auth guard (decorated by the auth module) — preHandler that requires a valid session. */
+    authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 
   interface FastifyRequest {

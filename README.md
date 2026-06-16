@@ -58,6 +58,20 @@ with argon2id. Set `AUTH_SECRET` in `.env` (already present for local dev).
 Sessions slide forward on use (30-day lifetime) and expired rows are swept hourly.
 See `specs/001-user-auth/` for the spec, plan, contract, and benchmarks.
 
+## Dictionary search
+
+English word lookup (feature `002-dictionary-search`) backed by the Merriam-Webster Learner's
+Dictionary. The API calls the provider server-side (the key never reaches the browser),
+normalizes the markup-heavy payload, and caches results in `WordEntry` so repeat lookups are
+instant and stay within provider quotas. Set `MERRIAM_WEBSTER_API_KEY` in `.env` (required in
+production; without it, uncached lookups return a friendly "unavailable" error).
+
+| Method & path                     | Purpose                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /dictionary/search?q=<word>` | Search a word (requires a session). Returns `{ entries, suggestions }` — entries when found (one per part of speech), suggestions on a miss. |
+
+See `specs/002-dictionary-search/` for the spec, plan, contract, and benchmarks.
+
 ## Project conventions
 
 Development follows the LexiBox Constitution (`.specify/memory/constitution.md`):
