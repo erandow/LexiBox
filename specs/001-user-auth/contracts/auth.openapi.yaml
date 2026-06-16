@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: LexiBox Auth API
+  version: 0.1.0
+  description: >
+    Email + password accounts for LexiBox. Sessions are server-side opaque tokens
+    delivered as an httpOnly Secure SameSite=Lax cookie named `lexibox_session`.
+    All request and response bodies are JSON.
+
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: lexibox_session
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+    User:
+      type: object
+      required: [id, email, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+  responses:
+    ValidationError:
+      description: Request body failed validation.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            {
+              error: { code: VALIDATION_ERROR, message: "Password must be at least 8 characters." },
+            }
+    Unauthorized:
+      description: No valid session.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: UNAUTHORIZED, message: "You are not signed in." } }
+
+paths:
+  /auth/signup:
+    post:
+      summary: Create an account and start a session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "201":
+          description: Account created; session cookie set.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: lexibox_session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "409":
+          description: Email already in use.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                { error: { code: EMAIL_IN_USE, message: "That email is already registered." } }
+        "429":
+          description: Too many attempts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/login:
+    post:
+      summary: Authenticate and start a session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200":
+          description: Signed in; session cookie set.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401":
+          description: Invalid credentials. Identical for unknown email and wrong password (no enumeration).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                { error: { code: INVALID_CREDENTIALS, message: "Email or password is incorrect." } }
+        "429":
+          description: Too many attempts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/logout:
+    post:
+      summary: End the current device's session.
+      security:
+        - sessionCookie: []
+      responses:
+        "204":
+          description: Session ended (idempotent); cookie cleared. Returns 204 even if no session existed.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: lexibox_session=; Max-Age=0
+
+  /auth/me:
+    get:
+      summary: Return the currently authenticated account.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The signed-in user.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }

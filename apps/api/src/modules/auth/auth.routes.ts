@@ -1,0 +1,57 @@
+import type { FastifyInstance } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { authResponseSchema, credentialsSchema, errorSchema } from "@lexibox/shared";
+import { createAuthenticate, requireUser } from "./auth.guard.js";
+import { toUserDto } from "./auth.mapper.js";
+import { createAuthService } from "./auth.service.js";
+import { setSessionCookie } from "./session.js";
+
+/** Strict limit on credential endpoints to throttle brute-force attempts (FR-014). */
+const CREDENTIAL_RATE_LIMIT = { max: 10, timeWindow: "1 minute" } as const;
+
+export function registerAuthRoutes(app: FastifyInstance): void {
+  const authService = createAuthService(app.prisma);
+  const authenticate = createAuthenticate(authService);
+  const cookieSecurity = { secure: app.config.NODE_ENV === "production" };
+  const routes = app.withTypeProvider<ZodTypeProvider>();
+
+  routes.post(
+    "/auth/signup",
+    {
+      config: { rateLimit: CREDENTIAL_RATE_LIMIT },
+      schema: {
+        body: credentialsSchema,
+        response: {
+          201: authResponseSchema,
+          400: errorSchema,
+          409: errorSchema,
+          429: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { email, password } = request.body;
+      const user = await authService.createAccount(email, password);
+      const { token } = await authService.issueSession(user.id, request.headers["user-agent"]);
+      setSessionCookie(reply, token, cookieSecurity);
+      request.log.info({ userId: user.id }, "account created");
+      return reply.code(201).send({ user: toUserDto(user) });
+    },
+  );
+
+  routes.get(
+    "/auth/me",
+    {
+      preHandler: authenticate,
+      schema: {
+        response: {
+          200: authResponseSchema,
+          401: errorSchema,
+        },
+      },
+    },
+    (request) => {
+      return { user: toUserDto(requireUser(request)) };
+    },
+  );
+}

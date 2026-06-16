@@ -1,0 +1,85 @@
+// LexiBox data model. See the approved plan referenced in CLAUDE.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  cards    Card[]
+  sessions Session[]
+}
+
+/// One authenticated sign-in on one device. The raw session token is never
+/// stored — only its SHA-256 hash. Multiple rows per user allow independent
+/// multi-device sessions; deleting a row logs that one device out.
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Shared dictionary cache: one normalized Merriam-Webster entry per headword,
+/// reused across all users so we stay under the API rate limit and latency budget.
+model WordEntry {
+  id             String   @id @default(cuid())
+  headword       String   @unique
+  source         String
+  normalizedData Json
+  fetchedAt      DateTime @default(now())
+
+  cards Card[]
+}
+
+/// A word a user is studying. `fsrs` holds the full ts-fsrs card; `due` and
+/// `state` mirror it into indexed columns so the daily review queue stays fast.
+model Card {
+  id          String   @id @default(cuid())
+  userId      String
+  wordEntryId String
+  senseIndex  Int
+  due         DateTime
+  state       Int
+  fsrs        Json
+  createdAt   DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordEntry  WordEntry   @relation(fields: [wordEntryId], references: [id], onDelete: Cascade)
+  reviewLogs ReviewLog[]
+
+  @@unique([userId, wordEntryId, senseIndex])
+  @@index([userId, due])
+}
+
+/// One review event, required by FSRS history and used for streak/analytics.
+model ReviewLog {
+  id            String   @id @default(cuid())
+  cardId        String
+  rating        String
+  reviewedAt    DateTime @default(now())
+  elapsedDays   Int
+  scheduledDays Int
+  stateBefore   Int
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, reviewedAt])
+}
