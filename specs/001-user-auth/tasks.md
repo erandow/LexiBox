@@ -92,16 +92,16 @@ tests authored with implementation. Each story includes contract + integration t
 
 ### Tests (write first, must fail)
 
-- [ ] T027 [P] [US2] Contract test for `POST /auth/login` (200 + Set-Cookie, 400, 401 identical for unknown-email vs wrong-password) in `apps/api/src/modules/auth/login.contract.test.ts`
-- [ ] T028 [P] [US2] Integration test (login happy path + wrong password) in `apps/api/src/modules/auth/login.integration.test.ts`
+- [x] T027 [P] [US2] Contract test for `POST /auth/login` (200 + Set-Cookie, 400, 401 identical for unknown-email vs wrong-password) in `apps/api/src/modules/auth/login.contract.test.ts`
+- [x] T028 [P] [US2] Integration test (login happy path + wrong password) in `apps/api/src/modules/auth/login.integration.test.ts`
 
 ### Implementation
 
-- [ ] T029 [US2] Implement `verifyCredentials` (lookup by normalized email, argon2 verify, uniform failure regardless of which part is wrong) in `apps/api/src/modules/auth/auth.service.ts`
-- [ ] T030 [US2] Implement `POST /auth/login` route (issue session, set cookie, 200; generic `InvalidCredentialsError` → 401; strict rate limit) in `apps/api/src/modules/auth/auth.routes.ts`
-- [ ] T031 [P] [US2] Web `LoginPage` (accessible form, `useLogin`, generic error + loading state) in `apps/web/src/features/auth/LoginPage.tsx`
-- [ ] T032 [P] [US2] Web component test for `LoginPage` in `apps/web/src/features/auth/LoginPage.test.tsx`
-- [ ] T033 [US2] Add structured logging for login success/failure without enabling enumeration (no "email not found" distinction)
+- [x] T029 [US2] Implement `verifyCredentials` (lookup by normalized email, argon2 verify, uniform failure regardless of which part is wrong) in `apps/api/src/modules/auth/auth.service.ts`
+- [x] T030 [US2] Implement `POST /auth/login` route (issue session, set cookie, 200; generic `InvalidCredentialsError` → 401; strict rate limit) in `apps/api/src/modules/auth/auth.routes.ts`
+- [x] T031 [P] [US2] Web `LoginPage` (accessible form, `useLogin`, generic error + loading state) in `apps/web/src/features/auth/LoginPage.tsx`
+- [x] T032 [P] [US2] Web component test for `LoginPage` in `apps/web/src/features/auth/LoginPage.test.tsx`
+- [x] T033 [US2] Add structured logging for login success/failure without enabling enumeration (no "email not found" distinction)
 
 **Checkpoint**: Sign-up + login both work independently.
 

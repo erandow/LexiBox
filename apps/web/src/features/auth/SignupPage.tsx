@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthApiError } from "./auth.api";
 import { useSignup } from "./useAuth";
 
@@ -82,6 +82,13 @@ export function SignupPage() {
         >
           {signup.isPending ? "Creating account…" : "Sign up"}
         </button>
+
+        <p className="text-center text-sm text-slate-400">
+          Already have an account?{" "}
+          <Link to="/login" className="font-medium text-sky-400 hover:underline">
+            Sign in
+          </Link>
+        </p>
       </form>
     </main>
   );

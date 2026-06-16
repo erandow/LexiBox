@@ -42,6 +42,13 @@ export function signup(credentials: Credentials): Promise<AuthResponse> {
   });
 }
 
+export function login(credentials: Credentials): Promise<AuthResponse> {
+  return request<AuthResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
+}
+
 export function getMe(): Promise<AuthResponse> {
   return request<AuthResponse>("/auth/me");
 }

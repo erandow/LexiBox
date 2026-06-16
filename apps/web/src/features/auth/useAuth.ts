@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AuthResponse, Credentials } from "@lexibox/shared";
-import { getMe, signup } from "./auth.api";
+import { getMe, login, signup } from "./auth.api";
 
 export const ME_QUERY_KEY = ["auth", "me"] as const;
 
@@ -14,6 +14,17 @@ export function useSignup() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (credentials: Credentials) => signup(credentials),
+    onSuccess: (data: AuthResponse) => {
+      queryClient.setQueryData(ME_QUERY_KEY, data);
+    },
+  });
+}
+
+/** Log in; on success the user is signed in and `me` is primed. */
+export function useLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (credentials: Credentials) => login(credentials),
     onSuccess: (data: AuthResponse) => {
       queryClient.setQueryData(ME_QUERY_KEY, data);
     },

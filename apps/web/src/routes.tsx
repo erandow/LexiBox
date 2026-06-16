@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
+import { LoginPage } from "./features/auth/LoginPage";
 import { SignupPage } from "./features/auth/SignupPage";
 import { useMe } from "./features/auth/useAuth";
 import { HomePage } from "./pages/HomePage";
@@ -19,12 +20,13 @@ function ProtectedLayout() {
     );
   }
   if (me.isError) {
-    return <Navigate to="/signup" replace />;
+    return <Navigate to="/login" replace />;
   }
   return <Outlet />;
 }
 
 export const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
   { path: "/signup", element: <SignupPage /> },
   {
     element: <ProtectedLayout />,

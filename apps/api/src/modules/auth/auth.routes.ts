@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { authResponseSchema, credentialsSchema, errorSchema } from "@lexibox/shared";
+import { InvalidCredentialsError } from "./auth.errors.js";
 import { createAuthenticate, requireUser } from "./auth.guard.js";
 import { toUserDto } from "./auth.mapper.js";
 import { createAuthService } from "./auth.service.js";
@@ -36,6 +37,37 @@ export function registerAuthRoutes(app: FastifyInstance): void {
       setSessionCookie(reply, token, cookieSecurity);
       request.log.info({ userId: user.id }, "account created");
       return reply.code(201).send({ user: toUserDto(user) });
+    },
+  );
+
+  routes.post(
+    "/auth/login",
+    {
+      config: { rateLimit: CREDENTIAL_RATE_LIMIT },
+      schema: {
+        body: credentialsSchema,
+        response: {
+          200: authResponseSchema,
+          400: errorSchema,
+          401: errorSchema,
+          429: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { email, password } = request.body;
+      try {
+        const user = await authService.verifyCredentials(email, password);
+        const { token } = await authService.issueSession(user.id, request.headers["user-agent"]);
+        setSessionCookie(reply, token, cookieSecurity);
+        request.log.info({ userId: user.id }, "login succeeded");
+        return reply.code(200).send({ user: toUserDto(user) });
+      } catch (error) {
+        // Log generically — never the email — so failures can be monitored without
+        // enabling account enumeration.
+        if (error instanceof InvalidCredentialsError) request.log.warn("login failed");
+        throw error;
+      }
     },
   );
 
