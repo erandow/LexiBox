@@ -156,12 +156,12 @@ tests authored with implementation. Each story includes contract + integration t
 
 ### Tests (write first, must fail)
 
-- [ ] T043 [P] [US5] Contract test for `GET /auth/me` (200 authed, 401 unauthed) in `apps/api/src/modules/auth/me.contract.test.ts`
+- [x] T043 [P] [US5] Contract test for `GET /auth/me` (200 authed, 401 unauthed) in `apps/api/src/modules/auth/me.contract.test.ts`
 
 ### Implementation
 
-- [ ] T044 [US5] Implement `GET /auth/me` route using the `authenticate` guard, returning `authResponseSchema` in `apps/api/src/modules/auth/auth.routes.ts`
-- [ ] T045 [US5] Web: display the signed-in identity in the app shell using `useMe` in `apps/web/src/features/auth/`
+- [x] T044 [US5] Implement `GET /auth/me` route using the `authenticate` guard, returning `authResponseSchema` in `apps/api/src/modules/auth/auth.routes.ts`
+- [x] T045 [US5] Web: display the signed-in identity in the app shell using `useMe` in `apps/web/src/features/auth/`
 
 **Checkpoint**: All five stories independently functional.
 
