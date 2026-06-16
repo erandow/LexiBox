@@ -8,6 +8,7 @@ import {
   SESSION_TTL_MS,
   sessionExpiry,
   setSessionCookie,
+  shouldRefreshSession,
 } from "./session.js";
 
 describe("session tokens", () => {
@@ -28,6 +29,20 @@ describe("session tokens", () => {
   it("computes a 30-day expiry", () => {
     const from = new Date("2026-06-16T00:00:00.000Z");
     expect(sessionExpiry(from).getTime() - from.getTime()).toBe(SESSION_TTL_MS);
+  });
+});
+
+describe("shouldRefreshSession", () => {
+  const now = new Date("2026-06-16T00:00:00.000Z");
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  it("does not refresh a freshly issued session", () => {
+    expect(shouldRefreshSession(new Date(now.getTime() + SESSION_TTL_MS), now)).toBe(false);
+  });
+
+  it("refreshes once the last touch is older than the refresh interval", () => {
+    const lastTouchedTwoDaysAgo = new Date(now.getTime() + SESSION_TTL_MS - 2 * DAY_MS);
+    expect(shouldRefreshSession(lastTouchedTwoDaysAgo, now)).toBe(true);
   });
 });
 

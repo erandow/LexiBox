@@ -115,13 +115,13 @@ tests authored with implementation. Each story includes contract + integration t
 
 ### Tests (write first, must fail)
 
-- [ ] T034 [P] [US3] Integration test (session persists across requests; two logins → two independent sessions; expired session → 401) in `apps/api/src/modules/auth/session.integration.test.ts`
+- [x] T034 [P] [US3] Integration test (session persists across requests; two logins → two independent sessions; expired session → 401) in `apps/api/src/modules/auth/session.integration.test.ts`
 
 ### Implementation
 
-- [ ] T035 [US3] Add sliding refresh (update `lastUsedAt`, extend `expiresAt`) on authenticated use in `apps/api/src/modules/auth/auth.guard.ts`
-- [ ] T036 [US3] Ensure session cookie `Max-Age` mirrors the 30-day expiry on issue in `apps/api/src/modules/auth/session.ts`
-- [ ] T037 [US3] Web: restore session on app load via `useMe` and redirect signed-out users to login in `apps/web/src/routes.tsx`
+- [x] T035 [US3] Add sliding refresh (update `lastUsedAt`, extend `expiresAt`) on authenticated use in `apps/api/src/modules/auth/auth.guard.ts`
+- [x] T036 [US3] Ensure session cookie `Max-Age` mirrors the 30-day expiry on issue in `apps/api/src/modules/auth/session.ts`
+- [x] T037 [US3] Web: restore session on app load via `useMe` and redirect signed-out users to login in `apps/web/src/routes.tsx`
 
 **Checkpoint**: Persistent, multi-device, expiring sessions verified.
 

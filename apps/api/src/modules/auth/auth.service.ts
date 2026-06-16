@@ -22,6 +22,7 @@ export interface AuthService {
   issueSession(userId: string, userAgent?: string): Promise<IssuedSession>;
   revokeSession(token: string): Promise<void>;
   getUserBySessionToken(token: string): Promise<ResolvedSession | null>;
+  touchSession(sessionId: string): Promise<Date>;
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -89,6 +90,16 @@ export function createAuthService(prisma: PrismaClient): AuthService {
         return null;
       }
       return { user: session.user, sessionId: session.id, expiresAt: session.expiresAt };
+    },
+
+    async touchSession(sessionId) {
+      const now = new Date();
+      const expiresAt = sessionExpiry(now);
+      await prisma.session.update({
+        where: { id: sessionId },
+        data: { lastUsedAt: now, expiresAt },
+      });
+      return expiresAt;
     },
   };
 }

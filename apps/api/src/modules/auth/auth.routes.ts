@@ -12,8 +12,8 @@ const CREDENTIAL_RATE_LIMIT = { max: 10, timeWindow: "1 minute" } as const;
 
 export function registerAuthRoutes(app: FastifyInstance): void {
   const authService = createAuthService(app.prisma);
-  const authenticate = createAuthenticate(authService);
   const cookieSecurity = { secure: app.config.NODE_ENV === "production" };
+  const authenticate = createAuthenticate(authService, cookieSecurity);
   const routes = app.withTypeProvider<ZodTypeProvider>();
 
   routes.post(
