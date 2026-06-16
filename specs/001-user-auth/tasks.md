@@ -135,14 +135,14 @@ tests authored with implementation. Each story includes contract + integration t
 
 ### Tests (write first, must fail)
 
-- [ ] T038 [P] [US4] Contract test for `POST /auth/logout` (204, clears cookie, idempotent) in `apps/api/src/modules/auth/logout.contract.test.ts`
-- [ ] T039 [P] [US4] Integration test (logout device A revokes only A's session; B still valid) in `apps/api/src/modules/auth/logout.integration.test.ts`
+- [x] T038 [P] [US4] Contract test for `POST /auth/logout` (204, clears cookie, idempotent) in `apps/api/src/modules/auth/logout.contract.test.ts`
+- [x] T039 [P] [US4] Integration test (logout device A revokes only A's session; B still valid) in `apps/api/src/modules/auth/logout.integration.test.ts`
 
 ### Implementation
 
-- [ ] T040 [US4] Implement `revokeSession` (delete the current session row only) in `apps/api/src/modules/auth/auth.service.ts`
-- [ ] T041 [US4] Implement `POST /auth/logout` route (resolve session, revoke, clear cookie, 204; idempotent) in `apps/api/src/modules/auth/auth.routes.ts`
-- [ ] T042 [P] [US4] Web logout control + `useLogout` (clears TanStack Query cache, redirects to login) in the app shell header `apps/web/src/features/auth/`
+- [x] T040 [US4] Implement `revokeSession` (delete the current session row only) in `apps/api/src/modules/auth/auth.service.ts`
+- [x] T041 [US4] Implement `POST /auth/logout` route (resolve session, revoke, clear cookie, 204; idempotent) in `apps/api/src/modules/auth/auth.routes.ts`
+- [x] T042 [P] [US4] Web logout control + `useLogout` (clears TanStack Query cache, redirects to login) in the app shell header `apps/web/src/features/auth/`
 
 **Checkpoint**: Per-device logout works.
 

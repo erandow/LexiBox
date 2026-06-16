@@ -1,11 +1,16 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import { authResponseSchema, credentialsSchema, errorSchema } from "@lexibox/shared";
+import {
+  AUTH_COOKIE_NAME,
+  authResponseSchema,
+  credentialsSchema,
+  errorSchema,
+} from "@lexibox/shared";
 import { InvalidCredentialsError } from "./auth.errors.js";
 import { createAuthenticate, requireUser } from "./auth.guard.js";
 import { toUserDto } from "./auth.mapper.js";
 import { createAuthService } from "./auth.service.js";
-import { setSessionCookie } from "./session.js";
+import { clearSessionCookie, setSessionCookie } from "./session.js";
 
 /** Strict limit on credential endpoints to throttle brute-force attempts (FR-014). */
 const CREDENTIAL_RATE_LIMIT = { max: 10, timeWindow: "1 minute" } as const;
@@ -70,6 +75,15 @@ export function registerAuthRoutes(app: FastifyInstance): void {
       }
     },
   );
+
+  routes.post("/auth/logout", async (request, reply) => {
+    // Idempotent: revoke the current device's session if present, always clear the
+    // cookie, and return 204 — even when there was no session.
+    const token = request.cookies[AUTH_COOKIE_NAME];
+    if (token) await authService.revokeSession(token);
+    clearSessionCookie(reply, cookieSecurity);
+    return reply.code(204).send();
+  });
 
   routes.get(
     "/auth/me",

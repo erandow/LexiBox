@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AuthResponse, Credentials } from "@lexibox/shared";
-import { getMe, login, signup } from "./auth.api";
+import { getMe, login, logout, signup } from "./auth.api";
 
 export const ME_QUERY_KEY = ["auth", "me"] as const;
 
@@ -27,6 +27,17 @@ export function useLogin() {
     mutationFn: (credentials: Credentials) => login(credentials),
     onSuccess: (data: AuthResponse) => {
       queryClient.setQueryData(ME_QUERY_KEY, data);
+    },
+  });
+}
+
+/** Log out the current device; clears all cached data so no stale state lingers. */
+export function useLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => logout(),
+    onSuccess: () => {
+      queryClient.clear();
     },
   });
 }
